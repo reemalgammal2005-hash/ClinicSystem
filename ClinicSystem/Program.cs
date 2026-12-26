@@ -1,3 +1,7 @@
+using ClinicSystem;
+using ClinicSystem.Context;
+using Microsoft.EntityFrameworkCore;
+
 var builder = WebApplication.CreateBuilder(args);
 
 // Add services to the container.
@@ -7,7 +11,12 @@ builder.Services.AddControllers();
 // add swagger
 builder.Services.AddSwaggerGen();
 
+builder.Services.AddDbContext<ClinicDbContext>(config =>
+{
+    config.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
+});
 var app = builder.Build();
+await app.MigrateAndSeedAsync();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
