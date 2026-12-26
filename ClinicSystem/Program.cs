@@ -1,5 +1,7 @@
 using ClinicSystem;
 using ClinicSystem.Context;
+using ClinicSystem.Repositories.Classes;
+using ClinicSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -15,6 +17,8 @@ builder.Services.AddDbContext<ClinicDbContext>(config =>
 {
     config.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection"));
 });
+builder.Services.AddScoped(typeof(IGenericRepository<,>),typeof(GenericRepository<,>));
+
 var app = builder.Build();
 await app.MigrateAndSeedAsync();
 
