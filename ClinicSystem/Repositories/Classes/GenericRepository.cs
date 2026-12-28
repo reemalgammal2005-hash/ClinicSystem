@@ -1,7 +1,8 @@
-﻿using ClinicSystem.Context;
+using ClinicSystem.Context;
 using ClinicSystem.Entities;
 using ClinicSystem.Repositories.Interfaces;
 using Microsoft.EntityFrameworkCore;
+using System.Linq.Expressions;
 
 namespace ClinicSystem.Repositories.Classes
 {
@@ -14,7 +15,7 @@ namespace ClinicSystem.Repositories.Classes
 
         async Task<TEntity?> IGenericRepository<TEntity, TKey>.GetByIdAsync(TKey id, CancellationToken ct)
         {
-            return await dbContext.Set<TEntity>().FindAsync(id, ct);
+            return await dbContext.Set<TEntity>().FindAsync([id!], ct);
         }
 
 
@@ -35,6 +36,11 @@ namespace ClinicSystem.Repositories.Classes
         {
             dbContext.Remove(entity);
             return await SaveAsync(ct);
+        }
+
+        async Task<bool> IGenericRepository<TEntity, TKey>.AnyAsync(Expression<Func<TEntity, bool>> predicate, CancellationToken ct)
+        {
+            return await dbContext.Set<TEntity>().AnyAsync(predicate, ct);
         }
 
         private async Task<int> SaveAsync(CancellationToken ct = default)

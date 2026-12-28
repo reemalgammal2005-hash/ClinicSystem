@@ -1,6 +1,88 @@
 @ClinicSystem_HostAddress = http://localhost:5193
 
-GET {{ClinicSystem_HostAddress}}/weatherforecast/
+GET {{ClinicSystem_HostAddress}}/api/clinics
+Accept: application/json
+
+###
+
+GET {{ClinicSystem_HostAddress}}/api/clinics/1
+Accept: application/json
+
+###
+
+POST {{ClinicSystem_HostAddress}}/api/clinics
+Content-Type: application/json
+
+{ "name": "Neurology", "specialty": "Brain and nerves", "location": "Building C, Floor 2", "phone": "0223456706", "isActive": true }
+
+###
+
+PUT {{ClinicSystem_HostAddress}}/api/clinics/1
+Content-Type: application/json
+
+{ "name": "Cardiology", "specialty": "Brain and nerves", "location": "Building C, Floor 2", "phone": "0223456706", "isActive": true }
+
+###
+
+DELETE {{ClinicSystem_HostAddress}}/api/clinics/1
+Accept: application/json
+
+###
+
+GET {{ClinicSystem_HostAddress}}/api/doctors
+Accept: application/json
+
+###
+
+GET {{ClinicSystem_HostAddress}}/api/doctors/1
+Accept: application/json
+
+###
+
+POST {{ClinicSystem_HostAddress}}/api/doctors
+Content-Type: application/json
+
+{ "fullName": "Dr. Test", "email": "test@clinic.com", "phone": "01099999999", "title": "Resident", "yearsOfExperience": 1, "clinicId": 1 }
+
+###
+
+PUT {{ClinicSystem_HostAddress}}/api/doctors/1
+Content-Type: application/json
+
+{ "fullName": "Dr. Test", "email": "test2@clinic.com", "phone": "01099999998", "title": "Resident", "yearsOfExperience": 1, "clinicId": 1 }
+
+###
+
+DELETE {{ClinicSystem_HostAddress}}/api/doctors/1
+Accept: application/json
+
+###
+
+GET {{ClinicSystem_HostAddress}}/api/patients
+Accept: application/json
+
+###
+
+GET {{ClinicSystem_HostAddress}}/api/patients/1
+Accept: application/json
+
+###
+
+POST {{ClinicSystem_HostAddress}}/api/patients
+Content-Type: application/json
+
+{ "fullName": "Test Patient", "phone": "01088888888", "email": null, "dateOfBirth": "2000-01-01", "gender": "Female" }
+
+###
+
+PUT {{ClinicSystem_HostAddress}}/api/patients/1
+Content-Type: application/json
+
+{ "fullName": "Test Patient", "phone": "01088888887", "email": null, "dateOfBirth": "2000-01-01", "gender": "Female" }
+
+###
+
+DELETE {{ClinicSystem_HostAddress}}/api/patients/1
 Accept: application/json
 
 ###

@@ -1,7 +1,8 @@
-﻿using ClinicSystem.Context;
+using ClinicSystem.Context;
 using ClinicSystem.Entities;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json;
+using System.Text.Json.Serialization;
 
 namespace ClinicSystem.DataSeeding
 {
@@ -11,24 +12,27 @@ namespace ClinicSystem.DataSeeding
         {
             try
             {
-                if (!await dbContext.Clinics.AnyAsync())
-                {
-                    var clinics = LoadFromJson<Clinics>(folderPath, "clinics.json");
-
-                    dbContext.Clinics.AddRange(clinics);
-
-                    if (dbContext.ChangeTracker.HasChanges())
-                    {
-                        await dbContext.SaveChangesAsync(ct);
-                        Console.WriteLine("Seeding Successded");
-                    }
-                }
+                // Clinics first: doctors need their ClinicId
+                await SeedSetAsync(dbContext, dbContext.Clinics, folderPath, "clinics.json", ct);
+                await SeedSetAsync(dbContext, dbContext.Doctors, folderPath, "doctors.json", ct);
+                await SeedSetAsync(dbContext, dbContext.Patients, folderPath, "patients.json", ct);
             }
             catch (Exception ex)
             {
                 Console.WriteLine(ex.Message);
             }
         }
+
+        private static async Task SeedSetAsync<T>(ClinicDbContext dbContext, DbSet<T> set, string folderPath, string fileName, CancellationToken ct) where T : class
+        {
+            if (await set.AnyAsync(ct))
+                return;
+
+            set.AddRange(LoadFromJson<T>(folderPath, fileName));
+            await dbContext.SaveChangesAsync(ct);
+            Console.WriteLine($"Seeding {fileName} Successded");
+        }
+
         private static List<T> LoadFromJson<T>(string folderPath, string fileName)
         {
             var fullPath = Path.Combine(folderPath, fileName);
@@ -38,7 +42,8 @@ namespace ClinicSystem.DataSeeding
 
             var options = new JsonSerializerOptions()
             {
-                PropertyNameCaseInsensitive = true
+                PropertyNameCaseInsensitive = true,
+                Converters = { new JsonStringEnumConverter() }
             };
 
             return JsonSerializer.Deserialize<List<T>>(
